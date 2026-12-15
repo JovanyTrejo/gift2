@@ -16,7 +16,7 @@
 <canvas id="art"></canvas>
 <div id="msg"></div>
 <script>
-const MESSAGE = "❤️💐❤️";
+const MESSAGE = "❤️";
 const COLS = 130, ROWS = 78, INTRO = 67, LOOP = 45, FPS = 15;
 const EDGES = 0.45, BG_TINT = 0.3;
 const RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
@@ -38,26 +38,25 @@ function layout() {
   out.style.width = COLS * cw + "px"; out.style.height = ROWS * ch + "px";
 }
 
-// ---------- blue butterfly intro ----------
-const BUTTERFLY_TIME = 4.0;               // seconds the butterfly takes to cross the screen
+const BUTTERFLY_TIME = 4.0;              
 const BW = 600, BH = Math.round(BW * ROWS * 2 / COLS);
 const bf = document.createElement("canvas"); bf.width = BW; bf.height = BH;
 const b = bf.getContext("2d");
 
-function wing(dir, top, flap) {           // one wing; dir = -1 left / 1 right, flap squashes it
+function wing(dir, top, flap) {           
   const sx = dir * (0.3 + 0.7 * flap);
   b.save(); b.scale(sx, 1);
   const len = top ? 78 : 56, h = top ? -1 : 1;
   const g = b.createRadialGradient(18, h * 10, 4, 30, h * 24, len);
-  g.addColorStop(0, "rgb(170,235,255)");  // bright icy center
-  g.addColorStop(0.45, "rgb(40,140,255)");  // morpho blue
+  g.addColorStop(0, "rgb(170,235,255)");  
+  g.addColorStop(0.45, "rgb(40,140,255)");  
   g.addColorStop(0.8, "rgb(20,60,200)");
-  g.addColorStop(1, "rgb(10,15,40)");      // dark edge
+  g.addColorStop(1, "rgb(10,15,40)");      
   b.fillStyle = g; b.beginPath(); b.moveTo(0, 0);
   if (top) b.bezierCurveTo(30, -70, 85, -75, 80, -30), b.bezierCurveTo(78, -8, 40, 4, 0, 4);
   else b.bezierCurveTo(45, 8, 70, 30, 52, 58), b.bezierCurveTo(36, 72, 10, 40, 0, 6);
   b.fill();
-  b.fillStyle = "rgb(220,240,255)";        // little white spots near the edge
+  b.fillStyle = "rgb(220,240,255)";        
   (top ? [[64, -46], [72, -32], [56, -58]] : [[48, 44], [40, 54]]).forEach(([x, y]) => { b.beginPath(); b.arc(x, y, 3.2, 0, 7); b.fill(); });
   b.restore();
 }
@@ -73,21 +72,20 @@ function butterflyAt(x, y, angle, scale, flap) {
   b.restore();
 }
 
-// ---------- landing on a flower ----------
-const LAND_AT = [140, 182];       // the white rose on the left side of the bouquet
-const LAND_START = 0.4;           // seconds after the bouquet finishes growing
-const LAND_TIME = 3.0;            // how long the flight in takes
-function drawLanding(t) {         // t = seconds since the bouquet started
+const LAND_AT = [140, 182];       
+const LAND_START = 0.4;           
+const LAND_TIME = 3.0;            
+function drawLanding(t) {        
   b.clearRect(0, 0, BW, BH);
   const u = (t - INTRO / FPS - LAND_START) / LAND_TIME;
   if (u < 0) return false;
-  const e = 1 - Math.pow(1 - Math.min(u, 1), 3);                  // slows down as it lands
-  const sx = -150, sy = BH * 0.6;                                  // comes in from the left
+  const e = 1 - Math.pow(1 - Math.min(u, 1), 3);                  
+  const sx = -150, sy = BH * 0.6;                                 
   const x = sx + (LAND_AT[0] - sx) * e + Math.sin(e * Math.PI * 2) * 35 * (1 - e);
   const y = sy + (LAND_AT[1] - sy) * e - Math.sin(e * Math.PI) * 110;
-  const sway = Math.sin(t * 1.2) * 4;                              // ride along with the rose
+  const sway = Math.sin(t * 1.2) * 4;                              
   const scale = 2.1 - 0.8 * e;
-  const flap = u < 1 ? Math.abs(Math.cos(t * (8 - 5 * e)))         // flapping, slowing down
+  const flap = u < 1 ? Math.abs(Math.cos(t * (8 - 5 * e)))         
              : 0.55 + 0.45 * Math.abs(Math.cos((t - INTRO / FPS - LAND_START - LAND_TIME) * 1.6)); // resting
   butterflyAt(x + (u >= 1 ? sway : 0), y, (1 - e) * 0.3 - 0.1 * e, scale, flap);
   return true;
@@ -95,17 +93,17 @@ function drawLanding(t) {         // t = seconds since the bouquet started
 
 function drawButterfly(t) {
   b.fillStyle = "#000"; b.fillRect(0, 0, BW, BH);
-  const u = t / BUTTERFLY_TIME;                        // 0 -> 1 across the screen
+  const u = t / BUTTERFLY_TIME;                        
   const x = -200 + u * (BW + 400);
   const y = BH * 0.45 + Math.sin(u * Math.PI * 3) * BH * 0.12 - Math.sin(u * Math.PI) * BH * 0.1;
   const dy = Math.cos(u * Math.PI * 3) * 3 * Math.PI * BH * 0.12 / (BW + 240);
-  const flap = Math.abs(Math.cos(t * 8));             // wings beating
+  const flap = Math.abs(Math.cos(t * 8));             
   b.save(); b.translate(x, y); b.rotate(Math.atan(dy) * 0.6 + 0.15); b.scale(2.1, 2.1);
   [-1, 1].forEach(d => { wing(d, false, flap); wing(d, true, flap); });
-  b.fillStyle = "rgb(25,25,35)";                       // body
+  b.fillStyle = "rgb(25,25,35)";                       
   b.beginPath(); b.ellipse(0, 8, 5, 30, 0, 0, 7); b.fill();
   b.beginPath(); b.arc(0, -24, 6, 0, 7); b.fill();
-  b.strokeStyle = "rgb(60,70,110)"; b.lineWidth = 2.5;  // antennae
+  b.strokeStyle = "rgb(60,70,110)"; b.lineWidth = 2.5;  
   [-1, 1].forEach(d => { b.beginPath(); b.moveTo(0, -28); b.quadraticCurveTo(d * 10, -52, d * 18, -60); b.stroke(); b.beginPath(); b.arc(d * 18, -60, 3.5, 0, 7); b.fill(); });
   b.restore();
 }
@@ -114,10 +112,10 @@ function render(frame, butterflyT, bouquetT) {
   sm.clearRect(0, 0, COLS, ROWS);
   if (butterflyT !== undefined) { drawButterfly(butterflyT); sm.drawImage(bf, 0, 0, COLS, ROWS); }
   else {
-    const [f1, f2, mixAmt] = frame;                    // draw two frames blended together
+    const [f1, f2, mixAmt] = frame;                    
     sm.globalAlpha = 1; sm.drawImage(sheet, 0, f1 * ROWS, COLS, ROWS, 0, 0, COLS, ROWS);
     if (mixAmt > 0.01) { sm.globalAlpha = mixAmt; sm.drawImage(sheet, 0, f2 * ROWS, COLS, ROWS, 0, 0, COLS, ROWS); sm.globalAlpha = 1; }
-    if (bouquetT !== undefined && drawLanding(bouquetT)) sm.drawImage(bf, 0, 0, COLS, ROWS);   // butterfly on top
+    if (bouquetT !== undefined && drawLanding(bouquetT)) sm.drawImage(bf, 0, 0, COLS, ROWS);   
   }
   const px = sm.getImageData(0, 0, COLS, ROWS).data;
   const lum = new Float32Array(COLS * ROWS);
@@ -149,14 +147,14 @@ function render(frame, butterflyT, bouquetT) {
 }
 
 const msgEl = document.getElementById("msg"), msgChars = Array.from(MESSAGE);
-function framePos(t) {                    // exact (in-between) frame position, for smooth blending
+function framePos(t) {                    
   const p = t * FPS;
   if (p < INTRO) { const f = Math.floor(p); return [f, Math.min(f + 1, INTRO + LOOP - 1), p - f]; }
   const k = (p - INTRO) % (2 * LOOP - 2), kf = Math.floor(k), a = k - kf;
   const at = q => INTRO + (q < LOOP ? q : 2 * LOOP - 2 - q);
   return [at(kf), at((kf + 1) % (2 * LOOP - 2)), a];
 }
-function frameAt(t) {                     // play the intro once, then sway back and forth forever
+function frameAt(t) {                    
   const f = Math.floor(t * FPS);
   if (f < INTRO) return f;
   const k = (f - INTRO) % (2 * LOOP - 2);
@@ -167,11 +165,11 @@ sheet.onload = () => {
   const start = performance.now(); let last = -1;
   (function tick(now) {
     const all = (now - start) / 1000;
-    if (all < BUTTERFLY_TIME) {                        // butterfly first...
+    if (all < BUTTERFLY_TIME) {                        
       if (now - (tick.lastB || 0) > 33) { render(0, all); tick.lastB = now; }
       requestAnimationFrame(tick); return;
     }
-    const t = all - BUTTERFLY_TIME;                    // ...then the flowers, redrawn ~30 times a second
+    const t = all - BUTTERFLY_TIME;                   
     if (now - (tick.lastF || 0) > 33) { render(framePos(t), undefined, t); tick.lastF = now; }
     msgEl.textContent = msgChars.slice(0, Math.max(0, Math.floor((t - INTRO / FPS - 0.5) * 14))).join("");
     requestAnimationFrame(tick);
